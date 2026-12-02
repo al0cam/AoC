@@ -1,0 +1,29 @@
+# Build output
+*.o
+*.d
+*.a
+*.so
+*.out
+
+# Executables (each day builds a binary called "main")
+main
+!main.c
+!main.h
+
+# Debugging
+core
+core.*
+vgcore.*
+*.dSYM/
+
+# Editor / tooling
+.vscode/
+.idea/
+.cache/
+compile_commands.json
+*.swp
+*~
+.DS_Store
+
+# Puzzle inputs (AoC asks that inputs not be shared publicly)
+# puzzle*.txt
