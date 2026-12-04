@@ -6,7 +6,33 @@ struct file_content {
   char *content;
 };
 
+struct id {
+  short repetitions;
+  int number;
+};
+
+/// Definitions
+
 // function that imports a file
+struct file_content *read_file(char *fileName);
+int convert_to_int(char *str);
+int count_rows(struct file_content *file_content_struct);
+int total_sum(struct file_content *file_content_struct, int row_count);
+
+/// Main
+int main() {
+  char *fileName = "puzzle1.txt";
+  struct file_content *file_content_struct = read_file(fileName);
+
+  int rows = count_rows(file_content_struct);
+
+  int total = total_sum(file_content_struct, rows);
+
+  return 0;
+}
+
+/// Implementations
+
 struct file_content *read_file(char *fileName) {
   FILE *handle;
   int size;
@@ -38,27 +64,30 @@ struct file_content *read_file(char *fileName) {
   return file_content_struct;
 }
 
-int convert_to_int(char *str) {
-  int result = 0;
-  while (*str) {
-    result = result * 10 + (*str - '0');
-    str++;
+int count_rows(struct file_content *file_content_struct) {
+  int row_count = 0;
+  for (int i = 0; i < file_content_struct->size; i++) {
+    if (file_content_struct->content[i] == '\n')
+      row_count++;
   }
-  return result;
+  return row_count;
 }
 
-// function that reads the file content and assigns it to some struct or array
-int total_sum(struct file_content *file_content_struct) {
-  for(int i = 0; i < file_content_struct->size; i++) {
+int total_sum(struct file_content *file_content_struct, int row_count) {
+  int total = 0;
+  for (int i = 0; i < file_content_struct->size; i++) {
     printf("%c", file_content_struct->content[i]);
   }
-}
 
+  struct id *id_array = malloc(row_count * sizeof(struct id));
 
+  char *cursor = file_content_struct->content;
+  char *end = cursor + file_content_struct->size;
+  int id_count = 0;
 
-int main() {
-  char *fileName = "puzzle1.txt";
-  struct file_content *file_content_struct = read_file(fileName);
+  while (cursor < end) {
 
-  return 0;
+  }
+
+  return total;
 }
