@@ -29,6 +29,8 @@ int main() {
   int total = total_mult(file_content_struct, rows);
 
   printf("Total mult of the three most repeated numbers: %d\n", total);
+  free(file_content_struct->content);
+  free(file_content_struct);
   return 0;
 }
 
@@ -53,11 +55,12 @@ struct file_content *read_file(char *fileName) {
   fseek(handle, 0, SEEK_SET);
 
   // read content
-  file = malloc(size);
+  file = malloc(size + 1);
   fread(file, size, 1, handle);
+  file[size] = '\0';
   fclose(handle);
 
-  struct file_content *file_content_struct = malloc(size);
+  struct file_content *file_content_struct = malloc(sizeof(struct file_content));
 
   file_content_struct->size = size;
   file_content_struct->content = file;
@@ -119,27 +122,31 @@ int total_mult(struct file_content *file_content_struct, int row_count) {
            id_array[i].repetitions);
   }
 
-  int first, second, third = 0;
-  int first_index, second_index, third_index = 0;
-  for (int i = 0; i < id_count; i++) {
-    if (id_array[i].repetitions > first) {
+  // least common multiple of the three most repeated numbers
+  int first = id_array[0].repetitions, second = id_array[1].repetitions,
+      third = id_array[2].repetitions;
+  int first_index = 0, second_index = 1, third_index = 2;
+  for (int i = 1; i < id_count; i++) {
+    if (id_array[i].repetitions < first) {
       third = second;
       third_index = second_index;
       second = first;
       second_index = first_index;
       first = id_array[i].repetitions;
       first_index = i;
-    } else if (id_array[i].repetitions > second) {
+    } else if (id_array[i].repetitions < second) {
       third = second;
       third_index = second_index;
       second = id_array[i].repetitions;
       second_index = i;
-    } else if (id_array[i].repetitions > third) {
+    } else if (id_array[i].repetitions < third) {
       third = id_array[i].repetitions;
       third_index = i;
     }
   }
 
-  return id_array[first_index].number * id_array[second_index].number *
-         id_array[third_index].number;
+  int result = id_array[first_index].number * id_array[second_index].number *
+               id_array[third_index].number;
+  free(id_array);
+  return result;
 }
