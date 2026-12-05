@@ -17,7 +17,7 @@ struct id {
 struct file_content *read_file(char *fileName);
 int convert_to_int(char *str);
 int count_rows(struct file_content *file_content_struct);
-int total_sum(struct file_content *file_content_struct, int row_count);
+int total_mult(struct file_content *file_content_struct, int row_count);
 
 /// Main
 int main() {
@@ -26,8 +26,9 @@ int main() {
 
   int rows = count_rows(file_content_struct);
 
-  int total = total_sum(file_content_struct, rows);
+  int total = total_mult(file_content_struct, rows);
 
+  printf("Total mult of the three most repeated numbers: %d\n", total);
   return 0;
 }
 
@@ -73,7 +74,7 @@ int count_rows(struct file_content *file_content_struct) {
   return row_count;
 }
 
-int total_sum(struct file_content *file_content_struct, int row_count) {
+int total_mult(struct file_content *file_content_struct, int row_count) {
   int total = 0;
   for (int i = 0; i < file_content_struct->size; i++) {
     printf("%c", file_content_struct->content[i]);
@@ -86,8 +87,59 @@ int total_sum(struct file_content *file_content_struct, int row_count) {
   int id_count = 0;
 
   while (cursor < end) {
+    char *next;
+    long n = strtol(cursor, &next, 10);
+    if (next == cursor) {
+      cursor++;
+      continue;
+    }
 
+    int repeat_incremented = 0;
+
+    for (int i = 0; i < id_count && id_count > 0; i++) {
+      if (id_array[i].number == (int)n) {
+        repeat_incremented = 1;
+        id_array[i].repetitions++;
+        total += (int)n;
+        cursor = next;
+        break;
+      }
+    }
+
+    if (repeat_incremented == 0) {
+      id_array[id_count].number = (int)n;
+      id_array[id_count].repetitions = 1;
+      id_count++;
+    }
+    cursor = next;
   }
 
-  return total;
+  for (int i = 0; i < id_count; i++) {
+    printf("Number: %d, Repetitions: %d\n", id_array[i].number,
+           id_array[i].repetitions);
+  }
+
+  int first, second, third = 0;
+  int first_index, second_index, third_index = 0;
+  for (int i = 0; i < id_count; i++) {
+    if (id_array[i].repetitions > first) {
+      third = second;
+      third_index = second_index;
+      second = first;
+      second_index = first_index;
+      first = id_array[i].repetitions;
+      first_index = i;
+    } else if (id_array[i].repetitions > second) {
+      third = second;
+      third_index = second_index;
+      second = id_array[i].repetitions;
+      second_index = i;
+    } else if (id_array[i].repetitions > third) {
+      third = id_array[i].repetitions;
+      third_index = i;
+    }
+  }
+
+  return id_array[first_index].number * id_array[second_index].number *
+         id_array[third_index].number;
 }
