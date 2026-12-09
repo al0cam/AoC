@@ -23,7 +23,6 @@ static const char WAYPOINT_CHAR[WAYPOINT_COUNT] = {
 
 struct file_content *read_file(char *fileName);
 void print_file_content(struct file_content *file_content_struct);
-enum waypoint next(enum waypoint w);
 int count_steps(struct file_content *file_content_struct);
 
 int main() {
@@ -80,36 +79,32 @@ struct file_content *read_file(char *fileName) {
 }
 
 void print_file_content(struct file_content *file_content_struct) {
-  for (int i = 0; i < file_content_struct->size; i++) {
-    printf("%c", file_content_struct->content[i]);
-  }
+  printf("%s", file_content_struct->content);
 }
 
-enum waypoint next(enum waypoint w) { return (w + 1) % WAYPOINT_COUNT; }
+static int waypoint_from_char(char c) {
+  for (int w = 0; w < WAYPOINT_COUNT; w++) {
+    if (WAYPOINT_CHAR[w] == c)
+      return w;
+  }
+  return -1; // not a waypoint
+}
 
 int count_steps(struct file_content *file_content_struct) {
   enum waypoint current_waypoint = RED;
   int total = 0;
 
-  int step_count = 0;
   for (int i = 0; i < file_content_struct->size; i++) {
-    if (file_content_struct->content[i] == '\n')
+    int target = waypoint_from_char(file_content_struct->content[i]);
+    if (target < 0)
       continue;
 
-    printf("in question: %c\n", file_content_struct->content[i]);
-    if (file_content_struct->content[i] == WAYPOINT_CHAR[current_waypoint]) {
-      step_count = 6;
-    } else {
-      while (file_content_struct->content[i] !=
-             WAYPOINT_CHAR[current_waypoint]) {
-        printf("%c", WAYPOINT_CHAR[current_waypoint]);
-        current_waypoint = next(current_waypoint);
-        step_count++;
-      }
-    }
-    printf("\nstep: %d\n", step_count);
-    total += step_count;
-    step_count = 0;
+    int steps = (target - current_waypoint + WAYPOINT_COUNT) % WAYPOINT_COUNT;
+    if (steps == 0)
+      steps = WAYPOINT_COUNT; // same colour means a full lap
+
+    total += steps;
+    current_waypoint = target;
   }
 
   return total;
