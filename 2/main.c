@@ -27,8 +27,8 @@ enum waypoint next(enum waypoint w);
 int count_steps(struct file_content *file_content_struct);
 
 int main() {
-  char *fileName = "puzzle_test.txt";
-  // char *fileName = "puzzle1.txt";
+  // char *fileName = "puzzle_test.txt";
+  char *fileName = "puzzle1.txt";
   struct file_content *file_content_struct = read_file(fileName);
 
   print_file_content(file_content_struct);
@@ -88,18 +88,28 @@ void print_file_content(struct file_content *file_content_struct) {
 enum waypoint next(enum waypoint w) { return (w + 1) % WAYPOINT_COUNT; }
 
 int count_steps(struct file_content *file_content_struct) {
-  enum waypoint target_waypoint = RED;
+  enum waypoint current_waypoint = RED;
   int total = 0;
 
   int step_count = 0;
-
   for (int i = 0; i < file_content_struct->size; i++) {
-    if (file_content_struct->content[i] == WAYPOINT_CHAR[target_waypoint]) {
-      total += step_count;
-      target_waypoint = next(target_waypoint);
+    if (file_content_struct->content[i] == '\n')
+      continue;
+
+    printf("in question: %c\n", file_content_struct->content[i]);
+    if (file_content_struct->content[i] == WAYPOINT_CHAR[current_waypoint]) {
+      step_count = 6;
     } else {
-      step_count++;
+      while (file_content_struct->content[i] !=
+             WAYPOINT_CHAR[current_waypoint]) {
+        printf("%c", WAYPOINT_CHAR[current_waypoint]);
+        current_waypoint = next(current_waypoint);
+        step_count++;
+      }
     }
+    printf("\nstep: %d\n", step_count);
+    total += step_count;
+    step_count = 0;
   }
 
   return total;
